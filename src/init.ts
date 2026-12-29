@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { UsageError } from './run.js';
 
-export const AGENTS = ['claude', 'codex', 'grok'] as const;
+export const DEFAULT_AGENTS = ['claude', 'codex', 'grok'] as const;
+export const AGENTS = ['claude', 'codex', 'grok', 'cursor', 'copilot'] as const;
 export type Agent = (typeof AGENTS)[number];
 
 export interface InitRequest {
@@ -22,6 +23,11 @@ export interface InitResult {
 const REPO = 'GuiNunesBR/redfirst';
 const BEGIN = '<!-- redfirst:begin -->';
 const END = '<!-- redfirst:end -->';
+const CURSOR_FRONTMATTER = `---
+description: Write, review, and repair Playwright and Cypress tests that can fail for the right reason (redfirst).
+globs: ["**/*.spec.*", "**/*.test.*", "**/*.cy.*", "**/tests/**", "**/e2e/**", "**/cypress/**"]
+alwaysApply: false
+---`;
 
 type Json = Record<string, unknown>;
 
@@ -53,10 +59,11 @@ function ensure(json: Json, keys: string[], value: unknown): boolean {
 
 /**
  * Sets the project up for the agents: the plugin and MCP server where a project file can declare them, the
- * rules in AGENTS.md, and the commands for what lives in the user's own config. Never overwrites a value.
+ * rules in AGENTS.md / Cursor rules / Copilot instructions, and the commands for what lives in the user's own config.
+ * Never overwrites a value.
  */
 export function initProject(cwd: string, request: InitRequest = {}): InitResult {
-  const agents = new Set(request.agents?.length ? request.agents : AGENTS);
+  const agents = new Set<Agent>(request.agents?.length ? request.agents : DEFAULT_AGENTS);
   const result: InitResult = { written: [], unchanged: [], todo: [] };
   const pending: [string, string][] = [];
 
@@ -70,6 +77,20 @@ export function initProject(cwd: string, request: InitRequest = {}): InitResult 
     } else result.unchanged.push(relative);
   };
 
+  const rules = readFileSync(path.resolve(import.meta.dirname, '../AGENTS.md'), 'utf8').trimEnd();
+  const markdownRules = (relative: string, prefix = '') => {
+    const file = path.join(cwd, relative);
+    const current = existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+    if (current?.includes(BEGIN)) {
+      result.unchanged.push(relative);
+      return;
+    }
+    const block = `${BEGIN}\n${rules}\n${END}\n`;
+    const created = prefix ? `${prefix}\n\n${block}` : block;
+    pending.push([file, current === undefined ? created : `${current.trimEnd()}\n\n${block}`]);
+    result.written.push(`${relative}: redfirst rules ${current === undefined ? 'created' : 'appended'}`);
+  };
+
   // npx --no: the server must come from the project's install, never a download.
   const server = { command: 'npx', args: ['--no', 'redfirst', 'mcp'] };
 
@@ -80,15 +101,14 @@ export function initProject(cwd: string, request: InitRequest = {}): InitResult 
     ]);
   }
   if (agents.has('claude') || agents.has('grok')) json('.mcp.json', [[['mcpServers', 'redfirst'], server, 'redfirst MCP server']]);
+  if (agents.has('claude') || agents.has('codex') || agents.has('grok')) markdownRules('AGENTS.md');
 
-  const rules = readFileSync(path.resolve(import.meta.dirname, '../AGENTS.md'), 'utf8').trimEnd();
-  const agentsFile = path.join(cwd, 'AGENTS.md');
-  const current = existsSync(agentsFile) ? readFileSync(agentsFile, 'utf8') : undefined;
-  if (current?.includes(BEGIN)) result.unchanged.push('AGENTS.md');
-  else {
-    const block = `${BEGIN}\n${rules}\n${END}\n`;
-    pending.push([agentsFile, current === undefined ? block : `${current.trimEnd()}\n\n${block}`]);
-    result.written.push(`AGENTS.md: redfirst rules ${current === undefined ? 'created' : 'appended'}`);
+  if (agents.has('cursor')) {
+    markdownRules('.cursor/rules/redfirst.mdc', CURSOR_FRONTMATTER);
+    json('.cursor/mcp.json', [[['mcpServers', 'redfirst'], server, 'redfirst MCP server']]);
+  }
+  if (agents.has('copilot')) {
+    markdownRules('.github/copilot-instructions.md');
   }
 
   if (agents.has('claude')) {
