@@ -2,7 +2,7 @@ import type { Config } from '../config.js';
 import type { Finding, Framework, Severity } from '../core/types.js';
 import { lintText, sortFindings } from '../lint/engine.js';
 import { CONTRACT_PATHS, DISABLE_PATTERNS, fakedResponses, isLockfile, isProtected, packageChanges, protectedSignals, waitSignals } from './protected.js';
-import { alignAssertions, snapshotFile, type TestSnapshot } from './snapshot.js';
+import { alignAssertions, importedFiles, snapshotFile, type TestSnapshot } from './snapshot.js';
 import type { FileSource } from './sources.js';
 
 export type GateMode = 'review' | 'heal';
@@ -90,12 +90,27 @@ export function runGate(options: GateOptions): GateResult {
   const filters = options.paths?.map(globToRegExp);
   const inScope = (f: string) => (filters ? filters.some((re) => re.test(f)) : isTestFile(f));
 
-  // G001-G005: test-by-test comparison of changed test files.
-  for (const file of changed.filter((f) => SOURCE_FILE.test(f) && inScope(f))) {
+  // G001-G005: test-by-test comparison of changed test files, plus unchanged tests importing a changed helper.
+  const testFiles = new Set(changed.filter((f) => SOURCE_FILE.test(f) && inScope(f)));
+  const changedSources = new Set(changed.filter((f) => SOURCE_FILE.test(f)));
+  if (changedSources.size) {
+    for (const candidate of new Set([...base.files(), ...head.files()])) {
+      if (testFiles.has(candidate) || !SOURCE_FILE.test(candidate) || !inScope(candidate)) continue;
+      const before = base.read(candidate);
+      const after = head.read(candidate);
+      const deps = [
+        ...(before ? importedFiles(candidate, before, base) : []),
+        ...(after ? importedFiles(candidate, after, head) : []),
+      ];
+      if (deps.some((d) => changedSources.has(d))) testFiles.add(candidate);
+    }
+  }
+
+  for (const file of [...testFiles].sort()) {
     const before = base.read(file);
     const after = head.read(file);
-    const baseTests = before === undefined ? new Map<string, TestSnapshot>() : snapshotFile(file, before, options.framework);
-    const headTests = after === undefined ? new Map<string, TestSnapshot>() : snapshotFile(file, after, options.framework);
+    const baseTests = before === undefined ? new Map<string, TestSnapshot>() : snapshotFile(file, before, options.framework, base);
+    const headTests = after === undefined ? new Map<string, TestSnapshot>() : snapshotFile(file, after, options.framework, head);
 
     for (const [title, was] of baseTests) {
       const now = headTests.get(title);
@@ -128,8 +143,8 @@ export function runGate(options: GateOptions): GateResult {
         } else if (a.matcher === b.matcher && a.expected !== null && b.expected !== null && a.expected !== b.expected) {
           // Shown with the lines themselves: a human validates the new expectation against the requirement.
           add('G005', mode === 'heal' ? 'error' : 'warn', file, b.line, `Expected value of ${b.matcher} on ${b.subject} changed: ${a.expected} -> ${b.expected}. Needs a human decision.`, title, {
-            before: sourceLine(before, a.line),
-            after: sourceLine(after, b.line),
+            before: a.sourceText ?? sourceLine(before, a.line),
+            after: b.sourceText ?? sourceLine(after, b.line),
           });
         }
       }

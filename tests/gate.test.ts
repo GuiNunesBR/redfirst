@@ -258,6 +258,97 @@ describe('G009 disable-introduced', () => {
   });
 });
 
+describe('assertion helpers (one level deep)', () => {
+  const PAGE = 'tests/pages/cart.page.ts';
+  const SPEC = 'tests/cart.spec.ts';
+
+  const cartPage = (methodBody: string) => `import { expect, type Locator, type Page } from '@playwright/test';
+
+export class CartPage {
+  readonly total: Locator;
+  constructor(private readonly page: Page) {
+    this.total = page.getByTestId('cart-total');
+  }
+  async verifyTotal(): Promise<void> {
+    ${methodBody}
+  }
+}
+`;
+
+  const cartSpec = (assertion: string) => `import { test, expect } from '@playwright/test';
+import { CartPage } from './pages/cart.page';
+
+test('shows total', async ({ page }) => {
+  const cart = new CartPage(page);
+  ${assertion}
+});
+`;
+
+  it('catches an assertion moved into a page-object helper and weakened there', () => {
+    const base = { [SPEC]: cartSpec("await expect(cart.total).toHaveText('R$ 10,00');"), [PAGE]: cartPage('') };
+    const head = { [SPEC]: cartSpec('await cart.verifyTotal();'), [PAGE]: cartPage('await expect(this.total).toBeVisible();') };
+    const result = gate(base, head);
+    expect(result.rules).toContain('G003:error');
+    expect(result.findings.find((f) => f.rule === 'G003')!.message).toBe('toHaveText on cart.total became toBeVisible, which only checks presence.');
+  });
+
+  it('accepts moving an assertion into a page-object helper when it stays just as strong', () => {
+    const base = { [SPEC]: cartSpec("await expect(cart.total).toHaveText('R$ 10,00');"), [PAGE]: cartPage('') };
+    const head = { [SPEC]: cartSpec('await cart.verifyTotal();'), [PAGE]: cartPage("await expect(this.total).toHaveText('R$ 10,00');") };
+    expect(gate(base, head).rules).toEqual([]);
+  });
+
+  it('catches a helper edited to weaken or change an expected value even when the spec file is untouched', () => {
+    const specCallingHelper = cartSpec('await cart.verifyTotal();');
+    const base = { [SPEC]: specCallingHelper, [PAGE]: cartPage("await expect(this.total).toHaveText('R$ 10,00');") };
+
+    const weakened = gate(base, { [SPEC]: specCallingHelper, [PAGE]: cartPage("await expect(this.total).toContainText('10');") });
+    expect(weakened.rules).toEqual(['G003:error']);
+
+    const changedValue = gate(base, { [SPEC]: specCallingHelper, [PAGE]: cartPage("await expect(this.total).toHaveText('R$ 20,00');") }, { mode: 'heal' });
+    expect(changedValue.rules).toEqual(['G005:error']);
+    expect(changedValue.findings[0]!.diff).toEqual({
+      before: "await expect(this.total).toHaveText('R$ 10,00');",
+      after: "await expect(this.total).toHaveText('R$ 20,00');",
+    });
+  });
+
+  it('catches a helper whose body has no assertions (G002) and same-file helpers', () => {
+    const base = {
+      [SPEC]: `import { test, expect } from '@playwright/test';
+async function verifyTotal(el: any) {
+  await expect(el).toHaveText('R$ 10,00');
+}
+test('shows total', async ({ page }) => {
+  await verifyTotal(page.getByTestId('total'));
+});
+`,
+    };
+    const emptied = {
+      [SPEC]: `import { test } from '@playwright/test';
+async function verifyTotal(_el: any) {
+  // removed
+}
+test('shows total', async ({ page }) => {
+  await verifyTotal(page.getByTestId('total'));
+});
+`,
+    };
+    expect(gate(base, emptied).rules).toContain('G002:error');
+  });
+
+  it('keeps unresolvable external helpers as opaque strong assertions without false positives', () => {
+    const external = `import { test } from '@playwright/test';
+import { verifyOrder } from '@acme/test-helpers';
+
+test('checks order', async ({ page }) => {
+  await verifyOrder(page);
+});
+`;
+    expect(gate({ [SPEC]: external }, { [SPEC]: external }).rules).toEqual([]);
+  });
+});
+
 describe('scope and matching', () => {
   it('matches repeated titles one by one', () => {
     const loop = (n: number) => `import { test, expect } from '@playwright/test';\n\nfor (const f of fields) {\n  test(\`rejects \${f}\`, async ({ request }) => {\n${'    expect((await request.post("/u")).status()).toBe(400);\n'.repeat(n)}  });\n}\n`;
