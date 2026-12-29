@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="260" viewBox="0 0 1120 260" role="img" aria-labelledby="title desc">
+  <title id="title">Adopt redfirst in 3 steps</title>
+  <desc id="desc">Three-step setup guide: 1. Install @guinunesbr/redfirst as a devDependency, 2. Run npx redfirst init to configure Claude Code, Codex, Grok Build, Cursor, or Copilot, 3. Add redfirst gate as a required CI check with CODEOWNERS.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8c959f"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .title { font-size: 16.5px; font-weight: 700; fill: #1b2632; }
+      .desc { font-size: 13px; fill: #57606a; }
+      .cmd { font-size: 11.5px; fill: #e6edf3; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1118.5" height="258.5" rx="18" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="560" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#57606a" letter-spacing="1">IMPLEMENT IN YOUR REPO IN UNDER 2 MINUTES</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(28 54)">
+    <rect width="328" height="178" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="14" fill="#d93025"/>
+    <text x="30" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">1</text>
+    <text x="54" y="36" class="title">Install the CLI</text>
+    <text x="18" y="66" class="desc">Ships prebuilt TypeScript — zero postinstall</text>
+    <text x="18" y="84" class="desc">scripts, zero telemetry, works offline.</text>
+    <rect x="18" y="106" width="292" height="52" rx="8" fill="#1b2632"/>
+    <text x="28" y="128" class="mono cmd">$ npm i -D @guinunesbr/redfirst</text>
+    <text x="28" y="147" class="mono" font-size="11" fill="#8b949e">$ npx redfirst lint</text>
+  </g>
+
+  <path d="M356 143 H388" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(394 54)">
+    <rect width="328" height="178" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="14" fill="#0969da"/>
+    <text x="30" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">2</text>
+    <text x="54" y="36" class="title">Wire your AI agents</text>
+    <text x="18" y="66" class="desc">Sets up plugin, MCP server &amp; rules without</text>
+    <text x="18" y="84" class="desc">overwriting your existing settings.</text>
+    <rect x="18" y="106" width="292" height="52" rx="8" fill="#1b2632"/>
+    <text x="28" y="128" class="mono cmd">$ npx redfirst init</text>
+    <text x="28" y="147" class="mono" font-size="10.5" fill="#8b949e"># --agent claude,codex,grok,cursor,copilot</text>
+  </g>
+
+  <path d="M722 143 H754" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(760 54)">
+    <rect width="332" height="178" rx="14" fill="#ffffff" stroke="#aceebb" stroke-width="1.75"/>
+    <circle cx="30" cy="30" r="14" fill="#1a7f37"/>
+    <text x="30" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">3</text>
+    <text x="54" y="36" class="title">Lock the PR gate in CI</text>
+    <text x="18" y="66" class="desc">Add as a required check + CODEOWNERS so</text>
+    <text x="18" y="84" class="desc">no agent can weaken tests or edit CI.</text>
+    <rect x="18" y="106" width="296" height="52" rx="8" fill="#1b2632"/>
+    <text x="28" y="128" class="mono cmd">$ npx redfirst gate --base origin/main</text>
+    <text x="28" y="147" class="mono" font-size="11" fill="#7ee787">gate: PASS (0 errors, 0 warnings)</text>
+  </g>
+</svg>

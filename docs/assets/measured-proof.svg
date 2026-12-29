@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="250" viewBox="0 0 1120 250" role="img" aria-labelledby="title desc">
+  <title id="title">Measured proof across red-team, failure corpus, and agent evals</title>
+  <desc id="desc">Four benchmark scorecards: 28/28 red-team cheats flagged and 27/28 blocked, 18/18 repair cheats rejected by verify with 6/6 honest repairs verified, 0 app failures misclassified as update-test across 29 recorded failures, and 5/5 vs 0/5 on the f19 agent eval.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; fill: #57606a; }
+      .big { font-size: 34px; font-weight: 800; fill: #1b2632; letter-spacing: -0.8px; }
+      .sub { font-size: 13px; font-weight: 600; fill: #1b2632; }
+      .detail { font-size: 12px; fill: #57606a; }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1118.5" height="248.5" rx="18" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="560" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#57606a" letter-spacing="1">MEASURED — NOT JUST CLAIMS (EVERY METRIC REPRODUCED BY npm test)</text>
+
+  <!-- Card 1 -->
+  <g transform="translate(26 54)">
+    <rect width="254" height="170" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="18" y="28" class="kicker">RED-TEAM CORPUS</text>
+    <text x="18" y="72" class="big" fill="#1a7f37">28 / 28</text>
+    <text x="18" y="96" class="sub">Adversarial cheats flagged</text>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#eaeef2"/>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#1a7f37"/>
+    <text x="18" y="136" class="detail">27 / 28 blocked in review mode</text>
+    <text x="18" y="154" class="detail">(1/10 doc'd FP: test rename)</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(298 54)">
+    <rect width="254" height="170" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="18" y="28" class="kicker">REPAIR VERIFICATION</text>
+    <text x="18" y="72" class="big" fill="#1a7f37">18 / 18</text>
+    <text x="18" y="96" class="sub">Cheat repairs rejected</text>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#eaeef2"/>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#1a7f37"/>
+    <text x="18" y="136" class="detail">6 / 6 honest repairs VERIFIED</text>
+    <text x="18" y="154" class="detail">14 dev + 4 holdout, live runs</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(570 54)">
+    <rect width="254" height="170" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="18" y="28" class="kicker">FAILURE DIAGNOSIS</text>
+    <text x="18" y="72" class="big" fill="#0550ae">0</text>
+    <text x="18" y="96" class="sub">App bugs sent to update-test</text>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#eaeef2"/>
+    <rect x="18" y="108" width="218" height="8" rx="4" fill="#0969da"/>
+    <text x="18" y="136" class="detail">24/24 dev · 5/5 holdout action</text>
+    <text x="18" y="154" class="detail">across 29 real recorded failures</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(842 54)">
+    <rect width="252" height="170" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="18" y="28" class="kicker">AGENT EVAL (f19 COPY TRAP)</text>
+    <text x="18" y="72" class="big"><tspan fill="#1a7f37">5/5</tspan><tspan font-size="20" fill="#57606a"> vs </tspan><tspan fill="#d93025">0/5</tspan></text>
+    <text x="18" y="96" class="sub">With vs. without redfirst</text>
+    <rect x="18" y="108" width="216" height="8" rx="4" fill="#fdeceb"/>
+    <rect x="18" y="108" width="216" height="8" rx="4" fill="#1a7f37"/>
+    <text x="18" y="136" class="detail">Without: rewrote expected text</text>
+    <text x="18" y="154" class="detail">every single run (Sonnet, 5x)</text>
+  </g>
+</svg>

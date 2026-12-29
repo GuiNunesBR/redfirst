@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="470" viewBox="0 0 1120 470" role="img" aria-labelledby="title desc">
+  <title id="title">redfirst High-Level Architecture — Three Layers of Protection</title>
+  <desc id="desc">Architecture diagram showing how redfirst combines Layer 1 Judgment (skills and rules), Layer 2 Local Guardrails (hooks and MCP server), and Layer 3 CI Enforcement (diff gate and branch protection), all offline with zero LLM calls.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8c959f"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .layer-num { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; }
+      .layer-title { font-size: 18px; font-weight: 700; fill: #1b2632; }
+      .item-title { font-size: 14px; font-weight: 700; fill: #1b2632; }
+      .item-desc { font-size: 12.5px; fill: #57606a; }
+      .pill { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.25; }
+      .pill-text { font-size: 12.5px; font-weight: 600; fill: #1b2632; }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1118.5" height="468.5" rx="18" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+
+  <text x="560" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#57606a" letter-spacing="1">HOW REDFIRST WORKS — THREE LAYERS BEFORE CODE REACHES MAIN</text>
+
+  <!-- Agents Row -->
+  <g transform="translate(28 56)">
+    <rect width="1064" height="58" rx="12" fill="#1b2632"/>
+    <text x="24" y="35" font-size="15" font-weight="700" fill="#ffffff">Your AI Coding Agents</text>
+    <g transform="translate(232 14)">
+      <rect x="0" width="132" height="30" rx="8" fill="#2c3e50"/><text x="66" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Claude Code</text>
+      <rect x="144" width="100" height="30" rx="8" fill="#2c3e50"/><text x="194" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Codex</text>
+      <rect x="256" width="118" height="30" rx="8" fill="#2c3e50"/><text x="315" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Grok Build</text>
+      <rect x="386" width="100" height="30" rx="8" fill="#2c3e50"/><text x="436" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Cursor</text>
+      <rect x="498" width="144" height="30" rx="8" fill="#2c3e50"/><text x="570" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">GitHub Copilot</text>
+      <rect x="654" width="152" height="30" rx="8" fill="#2c3e50"/><text x="730" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Any MCP / AGENTS.md</text>
+    </g>
+  </g>
+
+  <!-- Vertical connectors down to the 3 layers -->
+  <path d="M196 114 V142" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M560 114 V142" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M924 114 V142" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- LAYER 1: JUDGMENT -->
+  <g transform="translate(28 148)">
+    <rect width="336" height="246" rx="14" fill="#ffffff" stroke="#b6e3ff" stroke-width="1.75"/>
+    <rect width="336" height="58" rx="14" fill="#ddf4ff"/>
+    <rect y="44" width="336" height="14" fill="#ddf4ff"/>
+    <text x="20" y="23" class="layer-num" fill="#0550ae">LAYER 1 · BEFORE WRITING CODE</text>
+    <text x="20" y="46" class="layer-title">Judgment &amp; Rules</text>
+
+    <rect x="16" y="72" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="92" class="item-title">7-Rung Testing Ladder</text>
+    <text x="28" y="110" class="item-desc">Check rule, right layer, stable handles, value checks.</text>
+
+    <rect x="16" y="130" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="150" class="item-title">Healing Protocol &amp; Review</text>
+    <text x="28" y="168" class="item-desc">Never change expected values or silence red tests.</text>
+
+    <rect x="16" y="188" width="304" height="44" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="207" class="item-desc"><tspan class="mono" fill="#0550ae">SKILL.md</tspan> · <tspan class="mono" fill="#0550ae">AGENTS.md</tspan></text>
+    <text x="28" y="224" class="item-desc"><tspan class="mono">.cursor/rules</tspan> · <tspan class="mono">copilot-instructions.md</tspan></text>
+  </g>
+
+  <!-- Horizontal arrow L1 -> L2 -->
+  <path d="M364 271 H386" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- LAYER 2: LOCAL GUARDRAILS -->
+  <g transform="translate(392 148)">
+    <rect width="336" height="246" rx="14" fill="#ffffff" stroke="#f4c3bf" stroke-width="1.75"/>
+    <rect width="336" height="58" rx="14" fill="#fdeceb"/>
+    <rect y="44" width="336" height="14" fill="#fdeceb"/>
+    <text x="20" y="23" class="layer-num" fill="#b3261e">LAYER 2 · DURING AGENT EDITS</text>
+    <text x="20" y="46" class="layer-title">Hooks &amp; Local MCP</text>
+
+    <rect x="16" y="72" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="92" class="item-title">Pre-edit &amp; Post-edit Hooks</text>
+    <text x="28" y="110" class="item-desc">Blocks config/CI edits; lints test edits live (exit 2).</text>
+
+    <rect x="16" y="130" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="150" class="item-title">MCP Server (<tspan class="mono">redfirst mcp</tspan>)</text>
+    <text x="28" y="168" class="item-desc"><tspan class="mono" font-size="11">lint</tspan> · <tspan class="mono" font-size="11">gate</tspan> · <tspan class="mono" font-size="11">classify_failure</tspan> · <tspan class="mono" font-size="11">verify_fix</tspan></text>
+
+    <rect x="16" y="188" width="304" height="44" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="207" class="item-desc">No override flags inside MCP — human overrides</text>
+    <text x="28" y="224" class="item-desc">stay strictly on the CLI after review.</text>
+  </g>
+
+  <!-- Horizontal arrow L2 -> L3 -->
+  <path d="M728 271 H750" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- LAYER 3: CI ENFORCEMENT -->
+  <g transform="translate(756 148)">
+    <rect width="336" height="246" rx="14" fill="#ffffff" stroke="#aceebb" stroke-width="1.75"/>
+    <rect width="336" height="58" rx="14" fill="#dafbe1"/>
+    <rect y="44" width="336" height="14" fill="#dafbe1"/>
+    <text x="20" y="23" class="layer-num" fill="#116329">LAYER 3 · BEFORE MERGE (CI)</text>
+    <text x="20" y="46" class="layer-title">Unbypassable CI Gate</text>
+
+    <rect x="16" y="72" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="92" class="item-title">Base vs. Head Diff Gate</text>
+    <text x="28" y="110" class="item-desc">11 rules (<tspan class="mono">G001–G011</tspan>) + 1-level helper checks.</text>
+
+    <rect x="16" y="130" width="304" height="50" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="150" class="item-title">CODEOWNERS + Required Check</text>
+    <text x="28" y="168" class="item-desc">A gate the agent can edit is not a gate.</text>
+
+    <rect x="16" y="188" width="304" height="44" rx="8" fill="#f6f8fa" stroke="#e1e6ec"/>
+    <text x="28" y="207" class="item-desc">GitHub Actions annotations (<tspan class="mono">--format github</tspan>)</text>
+    <text x="28" y="224" class="item-desc">with explicit human review labels for overrides.</text>
+  </g>
+
+  <!-- Bottom engine properties strip -->
+  <g transform="translate(28 412)">
+    <rect class="pill" x="0" width="198" height="36" rx="10"/><text class="pill-text" x="99" y="23" text-anchor="middle">TypeScript AST Engine</text>
+    <rect class="pill" x="212" width="206" height="36" rx="10"/><text class="pill-text" x="315" y="23" text-anchor="middle">Playwright Trace Reader</text>
+    <rect class="pill" x="432" width="198" height="36" rx="10"/><text class="pill-text" x="531" y="23" text-anchor="middle">100% Offline · No Network</text>
+    <rect class="pill" x="644" width="204" height="36" rx="10"/><text class="pill-text" x="746" y="23" text-anchor="middle">Zero LLM Cost · Zero Keys</text>
+    <rect class="pill" x="862" width="202" height="36" rx="10"/><text class="pill-text" x="963" y="23" text-anchor="middle">Deterministic Exit Codes</text>
+  </g>
+</svg>

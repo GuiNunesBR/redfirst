@@ -70,4 +70,37 @@ describe('init', () => {
     writeFileSync(file('package.json'), JSON.stringify({ devDependencies: { '@guinunesbr/redfirst': '^0.2.0' } }));
     expect(initProject(dir, { agents: ['grok'] }).todo.join('\n')).not.toContain('npm i');
   });
+
+  it('writes Cursor rules and MCP config without touching other agents', () => {
+    const result = initProject(dir, { agents: ['cursor'] });
+    expect(result.written).toEqual([
+      '.cursor/rules/redfirst.mdc: redfirst rules created',
+      '.cursor/mcp.json: redfirst MCP server',
+    ]);
+    const rule = readFileSync(file('.cursor/rules/redfirst.mdc'), 'utf8');
+    expect(rule).toMatch(/^---\n[\s\S]*globs:[\s\S]*---\n\n<!-- redfirst:begin -->/);
+    expect(rule).toContain("A green test that can't fail is a lie.");
+    expect(json('.cursor/mcp.json')).toEqual({ mcpServers: { redfirst: { command: 'npx', args: ['--no', 'redfirst', 'mcp'] } } });
+    expect(existsSync(file('AGENTS.md'))).toBe(false);
+    expect(existsSync(file('.claude'))).toBe(false);
+
+    const again = initProject(dir, { agents: ['cursor'] });
+    expect(again.written).toEqual([]);
+    expect(again.unchanged).toEqual(['.cursor/rules/redfirst.mdc', '.cursor/mcp.json']);
+  });
+
+  it('creates or appends GitHub Copilot instructions idempotently', () => {
+    mkdirSync(file('.github'), { recursive: true });
+    writeFileSync(file('.github/copilot-instructions.md'), '# Repo instructions\n\nKeep PRs small.\n');
+    const result = initProject(dir, { agents: ['copilot'] });
+    expect(result.written).toEqual(['.github/copilot-instructions.md: redfirst rules appended']);
+    const text = readFileSync(file('.github/copilot-instructions.md'), 'utf8');
+    expect(text.startsWith('# Repo instructions\n\nKeep PRs small.\n\n<!-- redfirst:begin -->')).toBe(true);
+    expect(text).toContain("A green test that can't fail is a lie.");
+    expect(existsSync(file('AGENTS.md'))).toBe(false);
+
+    const again = initProject(dir, { agents: ['copilot'] });
+    expect(again.written).toEqual([]);
+    expect(again.unchanged).toEqual(['.github/copilot-instructions.md']);
+  });
 });

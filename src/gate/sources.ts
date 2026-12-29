@@ -72,7 +72,7 @@ export function dirSource(dir: string): FileSource {
     },
     read(file) {
       const full = path.join(root, file);
-      return existsSync(full) ? readFileSync(full, 'utf8') : undefined;
+      return existsSync(full) && statSync(full).isFile() ? readFileSync(full, 'utf8') : undefined;
     },
   };
 }

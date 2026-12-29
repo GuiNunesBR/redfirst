@@ -25,8 +25,8 @@ Usage:
                   [--passing <json>] [--green <ref of the passing run>] [--runs 3] [--format text|json]
                   [--accept-app-change]        (human override, after review)
                                                whether a repair fixed the test without weakening it
-  redfirst init [--agent claude,codex,grok] [--dry-run]
-                                               set the project up for the agents (plugin, MCP, AGENTS.md)
+  redfirst init [--agent claude,codex,grok,cursor,copilot] [--dry-run]
+                                               set the project up for the agents (plugin, MCP, rules)
   redfirst mcp                                 MCP server on stdio, for the project in the working directory
 
 Exit codes: 0 clean, 1 violations found, 2 usage or internal error.
