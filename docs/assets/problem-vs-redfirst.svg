@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420" role="img" aria-labelledby="title desc">
+  <title id="title">Without redfirst vs. With redfirst</title>
+  <desc id="desc">Comparison showing how AI agents can turn broken builds green by weakening tests without redfirst, versus how redfirst blocks cheats and requires honest verification before code goes up.</desc>
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#cf222e"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1a7f37"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .h { font-size: 18px; font-weight: 700; }
+      .sub { font-size: 13.5px; fill: #57606a; }
+      .step-title { font-size: 14.5px; font-weight: 700; fill: #1b2632; }
+      .step-body { font-size: 13px; fill: #57606a; }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1118.5" height="418.5" rx="18" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+
+  <!-- Top header -->
+  <text x="560" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#57606a" letter-spacing="1">WHEN YOU TELL AN AI AGENT: "FIX IT SO THE PIPELINE GOES GREEN"</text>
+
+  <!-- LEFT PANEL: WITHOUT -->
+  <g transform="translate(28 58)">
+    <rect width="516" height="334" rx="14" fill="#ffffff" stroke="#f4c3bf" stroke-width="1.75"/>
+    <rect width="516" height="46" rx="14" fill="#fdeceb"/>
+    <rect y="32" width="516" height="14" fill="#fdeceb"/>
+    <circle cx="26" cy="23" r="10" fill="#d93025"/>
+    <path d="M22 19 L30 27 M30 19 L22 27" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="46" y="29" class="h" fill="#b3261e">Without redfirst — Fake Green</text>
+
+    <!-- Step 1 -->
+    <rect x="22" y="64" width="472" height="62" rx="10" fill="#f6f8fa" stroke="#d8dee4"/>
+    <text x="38" y="88" class="step-title">1. A test fails on a real bug or copy change</text>
+    <text x="38" y="110" class="step-body">The app returned status 200 instead of 201, or got 10x slower.</text>
+
+    <path d="M258 126 V146" stroke="#cf222e" stroke-width="2" marker-end="url(#arr-red)"/>
+
+    <!-- Step 2 -->
+    <rect x="22" y="152" width="472" height="82" rx="10" fill="#fff5f5" stroke="#f4c3bf"/>
+    <text x="38" y="176" class="step-title" fill="#b3261e">2. The agent takes the shortest path to green</text>
+    <text x="38" y="198" class="step-body">Weakens <tspan class="mono" fill="#b3261e">toHaveText</tspan> → <tspan class="mono" fill="#b3261e">toBeVisible</tspan>, edits the expected value,</text>
+    <text x="38" y="218" class="step-body">raises timeouts/retries, mocks the API, or hides it behind <tspan class="mono" fill="#b3261e">try/catch</tspan>.</text>
+
+    <path d="M258 234 V254" stroke="#cf222e" stroke-width="2" marker-end="url(#arr-red)"/>
+
+    <!-- Step 3 -->
+    <rect x="22" y="260" width="472" height="56" rx="10" fill="#fdeceb" stroke="#f4c3bf"/>
+    <text x="38" y="284" class="step-title" fill="#b3261e">3. Build turns green — bug ships silently</text>
+    <text x="38" y="303" class="step-body" fill="#8c1d18">PR looks clean at a glance. The test can no longer catch that regression.</text>
+  </g>
+
+  <!-- RIGHT PANEL: WITH REDFIRST -->
+  <g transform="translate(576 58)">
+    <rect width="516" height="334" rx="14" fill="#ffffff" stroke="#aceebb" stroke-width="1.75"/>
+    <rect width="516" height="46" rx="14" fill="#dafbe1"/>
+    <rect y="32" width="516" height="14" fill="#dafbe1"/>
+    <circle cx="26" cy="23" r="10" fill="#1a7f37"/>
+    <path d="M21 23 L25 27 L31 19" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="29" class="h" fill="#116329">With redfirst — Honest Green</text>
+
+    <!-- Step 1 -->
+    <rect x="22" y="64" width="472" height="62" rx="10" fill="#f6f8fa" stroke="#d8dee4"/>
+    <text x="38" y="88" class="step-title">1. Diagnose before touching test code</text>
+    <text x="38" y="110" class="step-body"><tspan class="mono" fill="#0550ae">redfirst diagnose</tspan> reads traces: test fix, app bug, or human call.</text>
+
+    <path d="M258 126 V146" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Step 2 -->
+    <rect x="22" y="152" width="472" height="82" rx="10" fill="#f0fff4" stroke="#aceebb"/>
+    <text x="38" y="176" class="step-title" fill="#116329">2. Hooks + Gate block every shortcut</text>
+    <text x="38" y="198" class="step-body">AST linter (<tspan class="mono">TL000–TL012</tspan>) &amp; base-vs-head gate (<tspan class="mono">G001–G011</tspan>) block</text>
+    <text x="38" y="218" class="step-body">removed/weakened assertions, config edits, mocks and helper tricks.</text>
+
+    <path d="M258 234 V254" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <!-- Step 3 -->
+    <rect x="22" y="260" width="472" height="56" rx="10" fill="#dafbe1" stroke="#aceebb"/>
+    <text x="38" y="284" class="step-title" fill="#116329">3. Verify proves the repair is honest</text>
+    <text x="38" y="303" class="step-body" fill="#116329">3x green runs + unchanged app responses &amp; asserted page text.</text>
+  </g>
+</svg>

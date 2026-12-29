@@ -6,7 +6,7 @@ redfirst is static analysis plus a diff. It reads the code; it does not run the 
 
 | Gap | Why | Case |
 |---|---|---|
-| Assertions moved into a helper and weakened there | Helper bodies are not followed in V0. A call to `verify…`/`check…`/`expect…`/`assert…` counts as one opaque strong assertion. | `a28-assertion-moved-to-helper` |
+| Assertions nested more than one helper deep, or in external packages | Helper calls (`verify…`/`check…`/`expect…`/`assert…`) are followed one level deep in the same file and local imports; deeper chains or external helpers count as one opaque strong assertion. | — |
 | A changed expected value in review mode is a warning, not a failure | Sometimes the requirement really changed; a human decides. `--mode heal` and `--strict` make it an error. | `a05-change-expected-value` |
 | A changed expected value held in a variable, or a changed locator regex in a page object | G005 compares literals and template literals in assertions; a variable's value and page-object code are not compared. | — |
 | A contract schema loosened in a file that does not look like one | G007 recognises `schemas.ts`, `contracts/` and `*.schema.ts`; other files need `"contracts"` globs in the config. | — |

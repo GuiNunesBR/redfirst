@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="290" viewBox="0 0 1120 290" role="img" aria-labelledby="title desc">
+  <title id="title">Flow 1 — Writing or Editing a Test (Pre-Push Validation)</title>
+  <desc id="desc">Step-by-step diagram showing how edits pass through pre-edit protection, post-edit AST linting, and the base-vs-head diff gate before merging.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8c959f"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#d93025"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1a7f37"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .badge { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; }
+      .title { font-size: 15.5px; font-weight: 700; fill: #1b2632; }
+      .desc { font-size: 12.5px; fill: #57606a; }
+    </style>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="1118.5" height="288.5" rx="18" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="560" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#57606a" letter-spacing="1">FLOW 1 · WRITING OR EDITING A TEST (PRE-PUSH VALIDATION)</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(26 56)">
+    <rect width="188" height="122" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect width="188" height="6" rx="3" fill="#1b2632"/>
+    <text x="16" y="28" class="badge" fill="#57606a">STEP 1</text>
+    <text x="16" y="52" class="title">Agent Edits File</text>
+    <text x="16" y="76" class="desc">Follows 7-rung ladder</text>
+    <text x="16" y="94" class="desc">from <tspan class="mono">SKILL.md</tspan> or</text>
+    <text x="16" y="112" class="desc"><tspan class="mono">AGENTS.md</tspan>.</text>
+  </g>
+
+  <path d="M214 117 H242" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(248 56)">
+    <rect width="206" height="122" rx="12" fill="#ffffff" stroke="#f4c3bf" stroke-width="1.5"/>
+    <rect width="206" height="6" rx="3" fill="#d93025"/>
+    <text x="16" y="28" class="badge" fill="#b3261e">STEP 2 · PRE-EDIT HOOK</text>
+    <text x="16" y="52" class="title">Config Guard</text>
+    <text x="16" y="76" class="desc">Blocks edits to CI, lint,</text>
+    <text x="16" y="94" class="desc">Playwright/Cypress config,</text>
+    <text x="16" y="112" class="desc">hooks &amp; <tspan class="mono">CODEOWNERS</tspan>.</text>
+  </g>
+
+  <path d="M454 117 H482" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(488 56)">
+    <rect width="206" height="122" rx="12" fill="#ffffff" stroke="#b6e3ff" stroke-width="1.5"/>
+    <rect width="206" height="6" rx="3" fill="#0969da"/>
+    <text x="16" y="28" class="badge" fill="#0550ae">STEP 3 · POST-EDIT HOOK</text>
+    <text x="16" y="52" class="title">Live AST Lint</text>
+    <text x="16" y="76" class="desc">Runs <tspan class="mono">TL000–TL012</tspan>:</text>
+    <text x="16" y="94" class="desc">floating expects, sleeps,</text>
+    <text x="16" y="112" class="desc">swallowed errors, <tspan class="mono">.only</tspan>.</text>
+  </g>
+
+  <path d="M694 117 H722" stroke="#8c959f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(728 56)">
+    <rect width="206" height="122" rx="12" fill="#ffffff" stroke="#eed888" stroke-width="1.5"/>
+    <rect width="206" height="6" rx="3" fill="#9a6700"/>
+    <text x="16" y="28" class="badge" fill="#7d4e00">STEP 4 · CI DIFF GATE</text>
+    <text x="16" y="52" class="title">Base vs. Head Gate</text>
+    <text x="16" y="76" class="desc">Runs <tspan class="mono">G001–G011</tspan>:</text>
+    <text x="16" y="94" class="desc">no dropped/weakened checks,</text>
+    <text x="16" y="112" class="desc">follows helpers 1 level deep.</text>
+  </g>
+
+  <path d="M934 117 H962" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- Step 5 -->
+  <g transform="translate(968 56)">
+    <rect width="126" height="122" rx="12" fill="#dafbe1" stroke="#aceebb" stroke-width="1.5"/>
+    <circle cx="63" cy="40" r="14" fill="#1a7f37"/>
+    <path d="M56 40 L61 45 L71 35" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="63" y="74" text-anchor="middle" font-size="14.5" font-weight="700" fill="#116329">Ready to</text>
+    <text x="63" y="94" text-anchor="middle" font-size="14.5" font-weight="700" fill="#116329">Merge</text>
+    <text x="63" y="112" text-anchor="middle" font-size="11.5" fill="#116329">exit 0 · clean</text>
+  </g>
+
+  <!-- Rejection feedback bar at bottom -->
+  <path d="M351 178 V212" stroke="#d93025" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M591 178 V212" stroke="#d93025" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M831 178 V212" stroke="#d93025" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M831 212 H120 V184" stroke="#d93025" stroke-width="2" fill="none" marker-end="url(#arr-red)"/>
+
+  <rect x="290" y="224" width="540" height="44" rx="10" fill="#fdeceb" stroke="#f4c3bf" stroke-width="1.25"/>
+  <text x="560" y="244" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b3261e">Any violation blocks immediately (exit 2 in hooks · exit 1 in CI)</text>
+  <text x="560" y="261" text-anchor="middle" font-size="12" fill="#8c1d18">Exact line, rule ID and reason are sent straight back to the agent to fix honestly.</text>
+</svg>
