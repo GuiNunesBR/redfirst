@@ -4,6 +4,8 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Framework } from './core/types.js';
 import type { GateMode } from './gate/gate.js';
+import { auditProject, formatAudit, REPORT_FORMATS, type ReportFormat } from './audit/audit.js';
+import { debtProject, formatDebt } from './audit/debt.js';
 import { diagnoseProject, formatDiagnosis } from './diagnose/run.js';
 import { verifyProject } from './verify/run.js';
 import { formatVerification } from './verify/verify.js';
@@ -19,6 +21,11 @@ Usage:
                 [--allow-removal] [--format text|json|github] [--strict] [--config file]
                 [--allow-protected] [--allow-dependencies]   (human overrides, after review)
   redfirst gate --base-dir <dir> --head-dir <dir> [same options]
+  redfirst audit [paths...] [--format text|json|markdown] [--strict] [--config file] [--framework pw|cy]
+                                               whole-suite health snapshot (assertions, lint, hotspots)
+  redfirst debt [paths...] [--base <ref>] [--head <ref>] [--fail-on-increase]
+                [--format text|json|markdown] [--config file] [--framework pw|cy]
+                                               skips, fixmes, disables and warnings (and delta over time)
   redfirst diagnose --report <playwright json> [--passing <json>] [--base <ref>] [--format text|json]
                                                why each test in the report failed, and what a fix may do
   redfirst verify --base <ref of the failing run> [--report <json after the fix>] [--failing <json>]
@@ -50,6 +57,12 @@ function outputFormat(value: string | undefined): Format {
   return as;
 }
 
+function reportFormat(value: string | undefined): ReportFormat {
+  const as = (value ?? 'text') as ReportFormat;
+  if (!REPORT_FORMATS.includes(as)) throw new UsageError(`--format must be one of ${REPORT_FORMATS.join(', ')}, got ${value}`);
+  return as;
+}
+
 function print(result: Report, as: Format): number {
   console.log(format(result.findings, result.summary, as));
   return result.failed ? 1 : 0;
@@ -72,6 +85,51 @@ async function lint(args: string[], cwd: string): Promise<number> {
     framework: framework(values.framework),
   });
   return print(result, as);
+}
+
+async function audit(args: string[], cwd: string): Promise<number> {
+  const { values, positionals } = parseArgs({ args, options: common, allowPositionals: true, strict: true });
+  const as = reportFormat(values.format);
+  const result = await auditProject(cwd, {
+    paths: positionals,
+    configFile: values.config,
+    framework: framework(values.framework),
+  });
+  console.log(formatAudit(result, as));
+  return values.strict && result.status !== 'clean' ? 1 : 0;
+}
+
+async function debt(args: string[], cwd: string): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    options: {
+      format: { type: 'string' },
+      config: { type: 'string' },
+      framework: { type: 'string' },
+      base: { type: 'string' },
+      head: { type: 'string' },
+      'base-dir': { type: 'string' },
+      'head-dir': { type: 'string' },
+      'fail-on-increase': { type: 'boolean', default: false },
+    },
+    allowPositionals: true,
+    strict: true,
+  });
+  const as = reportFormat(values.format);
+  if (values['fail-on-increase'] && !values.base && !values['base-dir']) {
+    throw new UsageError('--fail-on-increase needs --base <ref> (or --base-dir and --head-dir).');
+  }
+  const result = await debtProject(cwd, {
+    paths: positionals,
+    base: values.base,
+    head: values.head,
+    baseDir: values['base-dir'],
+    headDir: values['head-dir'],
+    configFile: values.config,
+    framework: framework(values.framework),
+  });
+  console.log(formatDebt(result, as));
+  return values['fail-on-increase'] && result.diff && result.diff.delta.total > 0 ? 1 : 0;
 }
 
 function gate(args: string[], cwd: string): number {
@@ -177,6 +235,8 @@ export async function main(argv: string[], cwd = process.cwd()): Promise<number>
   try {
     if (command === 'lint') return await lint(rest, cwd);
     if (command === 'gate') return gate(rest, cwd);
+    if (command === 'audit') return await audit(rest, cwd);
+    if (command === 'debt') return await debt(rest, cwd);
     if (command === 'init') return init(rest, cwd);
     if (command === 'diagnose') return diagnose(rest, cwd);
     if (command === 'verify') return verifyFix(rest, cwd);

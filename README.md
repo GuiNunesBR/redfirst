@@ -177,6 +177,26 @@ users.spec.ts:3 lists the users
 
 Four independent checks; one failure rejects it, and a missing check leaves it `INCOMPLETE`, never verified. Run the repaired test with `--repeat-each=3 --trace=on`. Details in [docs/diagnose.md#verifying-a-repair](docs/diagnose.md#verifying-a-repair).
 
+### `redfirst audit` & `redfirst debt` — suite health and test debt over time
+
+```text
+$ npx redfirst audit --format text
+audit: NEEDS ATTENTION
+  files:       14 scanned, 10 with tests (playwright: 14)
+  tests:       38 total (36 active, 1 skipped, 0 fixme, 1 fail, 0 .only)
+  assertions:  74 total (71 strong, 3 weak — 96% strong; 2 conditional)
+  coverage:    94% of active tests have a strong assertion (0 no-assertion, 2 presence-only)
+  lint:        0 errors, 4 warnings (TL007: 3, TL008: 1)
+  disables:    1
+
+$ npx redfirst debt --base origin/main --fail-on-increase
+debt: 6 -> 5 (-1) comparing origin/main..working tree
+  skip     2 -> 1 (-1)
+  warning  4 -> 4 (0)
+```
+
+Both commands support `--format text|json|markdown` (ready for PR comments or GitHub Job Summaries). Use `audit --strict` to fail whenever a suite is not `CLEAN`, and `debt --base <ref> --fail-on-increase` to prevent net test debt from growing.
+
 ---
 
 ## What you get
@@ -187,6 +207,8 @@ Four independent checks; one failure rejects it, and a missing check leaves it `
 | [`AGENTS.md`](AGENTS.md) | The same rules, compact, for agents that read a rules file (also used by Cursor & Copilot adapters). |
 | `redfirst lint` | 13 deterministic rules (`TL000–TL012`) for Playwright and Cypress test files, using the TypeScript AST. |
 | `redfirst gate` | Compares tests at base vs. head (following assertion helpers 1 level deep) and fails on weakening or protected edits (`G001–G011`). |
+| `redfirst audit` | Whole-suite health snapshot: test counts, strong vs. weak assertion ratios, lint findings and worst hotspots (`text`/`json`/`markdown`). |
+| `redfirst debt` | Inventories skips, `fixme`, `test.fail`, disable comments and warnings — and tracks added vs. resolved debt over time with `--base`. |
 | [`hooks`](hooks) | Agent hooks: block edits to protected files; lint every test file the agent edits and send errors straight back. |
 | `redfirst diagnose` | Compares failing and passing Playwright traces and says why the test failed and whether a fix may touch the test. |
 | `redfirst verify` | Judges a repair across diagnosis, heal-mode gate, 3 green runs, and network + asserted page-text evidence. |
@@ -294,7 +316,7 @@ Full list in [docs/limits.md](docs/limits.md).
 
 ## Roadmap
 
-Network & state response mutation, a live red team with an agent opening cheating PRs, a three-arm benchmark (no skill, third-party Playwright skills, redfirst), registry checks for new dependencies, and `audit` / `debt` commands. Details in [docs/roadmap.md](docs/roadmap.md).
+Network & state response mutation, a live red team with an agent opening cheating PRs, a three-arm benchmark (no skill, third-party Playwright skills, redfirst), and registry checks for new dependencies. Details in [docs/roadmap.md](docs/roadmap.md).
 
 ## Prior art
 

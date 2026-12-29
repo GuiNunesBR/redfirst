@@ -10,4 +10,4 @@ V0 is judgment (the skill) plus deterministic enforcement (lint, gate, hooks, MC
 4. **Registry checks for new dependencies** (G008): existence, age and downloads, to catch hallucinated packages.
 5. **Follow assertion helpers** one level deep — in: same-file and locally imported `verify…`/`check…`/`expect…`/`assert…` helpers are expanded one level deep, closing `a28-assertion-moved-to-helper`.
 6. **More adapters:** Cursor rules (`.cursor/rules/redfirst.mdc` + `.cursor/mcp.json`) and GitHub Copilot instructions (`.github/copilot-instructions.md`) are in `redfirst init --agent cursor,copilot`.
-7. **More commands:** `audit` (whole-suite health), `debt` (skips, warnings and disables over time).
+7. **More commands:** `audit` (whole-suite health snapshot) and `debt` (skips, fixmes, disables and warnings, plus delta over time with `--base`) — in, with `text`, `json`, and `markdown` outputs.
