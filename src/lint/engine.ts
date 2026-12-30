@@ -15,14 +15,23 @@ export interface LintOptions {
 const DISABLE = /redfirst-disable-next-line\b(.*)$/;
 const DISABLE_BODY = /^\s+([A-Z]{2}\d{3}(?:\s*,\s*[A-Z]{2}\d{3})*)\s*(?:--\s*(\S.*?))?\s*(?:\*\/)?\s*$/;
 
+export interface DisableDirective {
+  file: string;
+  line: number;
+  rules: string[];
+  reason: string;
+}
+
 interface Disables {
   /** Line (1-based) -> rules disabled on it. */
   byLine: Map<number, Set<string>>;
+  valid: DisableDirective[];
   invalid: Finding[];
 }
 
-function readDisables(file: string, text: string): Disables {
+export function findDisables(file: string, text: string): Disables {
   const byLine = new Map<number, Set<string>>();
+  const valid: DisableDirective[] = [];
   const invalid: Finding[] = [];
   text.split(/\r?\n/).forEach((lineText, index) => {
     const match = DISABLE.exec(lineText);
@@ -39,9 +48,11 @@ function readDisables(file: string, text: string): Disables {
       });
       return;
     }
-    byLine.set(index + 2, new Set(body[1]!.split(',').map((r) => r.trim())));
+    const rules = body[1]!.split(',').map((r) => r.trim());
+    byLine.set(index + 2, new Set(rules));
+    valid.push({ file, line: index + 1, rules, reason: body[2].trim() });
   });
-  return { byLine, invalid };
+  return { byLine, valid, invalid };
 }
 
 /** Lints one file's text. Used by the CLI and by the gate on both sides of a change. */
@@ -69,7 +80,7 @@ export function lintText(file: string, text: string, options: LintOptions = {}):
     });
   }
 
-  const disables = readDisables(file, text);
+  const disables = findDisables(file, text);
   const kept = findings.filter((f) => !disables.byLine.get(f.line)?.has(f.rule));
   const disableSetting = settings[DISABLE_WITHOUT_REASON.id] ?? 'error';
   const invalid = disableSetting === 'off' ? [] : disables.invalid.map((f) => ({ ...f, severity: disableSetting }));
