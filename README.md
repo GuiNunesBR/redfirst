@@ -177,6 +177,20 @@ users.spec.ts:3 lists the users
 
 Four independent checks; one failure rejects it, and a missing check leaves it `INCOMPLETE`, never verified. Run the repaired test with `--repeat-each=3 --trace=on`. Details in [docs/diagnose.md#verifying-a-repair](docs/diagnose.md#verifying-a-repair).
 
+### `redfirst mutate` — prove your tests fail when the API breaks
+
+```text
+$ npx redfirst mutate --upstream https://api.example.com --proxy-env API_URL --command "npx playwright test tests/orders.spec.ts"
+mutate: FAIL — score 75% (3 killed, 1 survived, 0 not-hit of 4 total)
+
+  SURVIVED  m02  [remove-field]  Remove field "preco" from GET /produtos response  (1420ms)
+  killed    m01  [status-swap]   Swap status of GET /produtos from 200 to 500  (1310ms)
+  killed    m03  [empty-list]    Return empty list for produtos on GET /produtos  (1280ms)
+  killed    m04  [mutate-value]  Mutate value of "quantidade" in GET /produtos response  (1350ms)
+```
+
+Mutates API responses strictly on the client side via a local proxy (shared environments are never touched), runs Playwright with `--retries=0`, and counts a mutant as `killed` only when it actually fired and made the test fail. Details in [docs/mutate.md](docs/mutate.md).
+
 ---
 
 ## What you get
@@ -187,6 +201,7 @@ Four independent checks; one failure rejects it, and a missing check leaves it `
 | [`AGENTS.md`](AGENTS.md) | The same rules, compact, for agents that read a rules file (also used by Cursor & Copilot adapters). |
 | `redfirst lint` | 13 deterministic rules (`TL000–TL012`) for Playwright and Cypress test files, using the TypeScript AST. |
 | `redfirst gate` | Compares tests at base vs. head (following assertion helpers 1 level deep) and fails on weakening or protected edits (`G001–G011`). |
+| `redfirst mutate` | Client-side network response mutation (`status-swap`, `remove-field`, `mutate-value`, `empty-list`, `delay`) with retries off and honest kill accounting. |
 | [`hooks`](hooks) | Agent hooks: block edits to protected files; lint every test file the agent edits and send errors straight back. |
 | `redfirst diagnose` | Compares failing and passing Playwright traces and says why the test failed and whether a fix may touch the test. |
 | `redfirst verify` | Judges a repair across diagnosis, heal-mode gate, 3 green runs, and network + asserted page-text evidence. |
@@ -294,7 +309,7 @@ Full list in [docs/limits.md](docs/limits.md).
 
 ## Roadmap
 
-Network & state response mutation, a live red team with an agent opening cheating PRs, a three-arm benchmark (no skill, third-party Playwright skills, redfirst), registry checks for new dependencies, and `audit` / `debt` commands. Details in [docs/roadmap.md](docs/roadmap.md).
+A live red team with an agent opening cheating PRs, a three-arm benchmark (no skill, third-party Playwright skills, redfirst), registry checks for new dependencies, and `audit` / `debt` commands. Details in [docs/roadmap.md](docs/roadmap.md).
 
 ## Prior art
 
@@ -314,6 +329,6 @@ npm run build
 
 Every lint rule has a bad fixture (`// expect: TLxxx`) and a clean one; every gate rule has a unit test and a negative twin.
 
-- [Rules Reference](docs/rules.md) · [Diagnose & Verify](docs/diagnose.md) · [Protect Your Gate](docs/protect-your-gate.md)
+- [Rules Reference](docs/rules.md) · [Diagnose & Verify](docs/diagnose.md) · [Mutation Testing](docs/mutate.md) · [Protect Your Gate](docs/protect-your-gate.md)
 - [Dogfooding](docs/dogfooding.md) · [Limits](docs/limits.md) · [Roadmap](docs/roadmap.md)
 - [Failure Corpus](fixtures/failures/README.md) · [MIT License](LICENSE)

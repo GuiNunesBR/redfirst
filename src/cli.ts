@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import type { Framework } from './core/types.js';
 import type { GateMode } from './gate/gate.js';
 import { diagnoseProject, formatDiagnosis } from './diagnose/run.js';
+import { formatMutation, MUTATE_FORMATS, parseOperators, runMutation, type MutateFormat } from './mutate/run.js';
 import { verifyProject } from './verify/run.js';
 import { formatVerification } from './verify/verify.js';
 import { AGENTS, formatInit, initProject, type Agent } from './init.js';
@@ -25,6 +26,12 @@ Usage:
                   [--passing <json>] [--green <ref of the passing run>] [--runs 3] [--format text|json]
                   [--accept-app-change]        (human override, after review)
                                                whether a repair fixed the test without weakening it
+  redfirst mutate --command "<test cmd>" [--upstream <api url>] [--proxy-env <VAR>]
+                  [--report <passing json>] [--plan <mutants json>]
+                  [--operators status-swap,remove-field,mutate-value,empty-list,delay]
+                  [--delay <ms>] [--limit <n>] [--min-score <0-100>] [--dry-run]
+                  [--format text|json|markdown]
+                                               mutate API responses client-side and check if tests notice
   redfirst init [--agent claude,codex,grok,cursor,copilot] [--dry-run]
                                                set the project up for the agents (plugin, MCP, rules)
   redfirst mcp                                 MCP server on stdio, for the project in the working directory
@@ -164,6 +171,51 @@ function verifyFix(args: string[], cwd: string): number {
   return verifications.every((v) => v.verdict === 'verified') ? 0 : 1;
 }
 
+async function mutate(args: string[], cwd: string): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: {
+      command: { type: 'string' },
+      upstream: { type: 'string' },
+      'proxy-env': { type: 'string' },
+      report: { type: 'string' },
+      plan: { type: 'string' },
+      operators: { type: 'string' },
+      delay: { type: 'string' },
+      limit: { type: 'string' },
+      'min-score': { type: 'string' },
+      'dry-run': { type: 'boolean', default: false },
+      format: { type: 'string' },
+    },
+    strict: true,
+  });
+  const as = (values.format ?? 'text') as MutateFormat;
+  if (!MUTATE_FORMATS.includes(as)) throw new UsageError(`--format must be one of ${MUTATE_FORMATS.join(', ')}, got ${values.format}`);
+  const intFlag = (name: string, raw: string | undefined, min: number, max?: number) => {
+    if (raw === undefined) return undefined;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < min || (max !== undefined && n > max)) {
+      throw new UsageError(`${name} must be an integer ${max !== undefined ? `between ${min} and ${max}` : `>= ${min}`}, got ${raw}`);
+    }
+    return n;
+  };
+  const result = await runMutation({
+    cwd,
+    command: values.command,
+    upstream: values.upstream,
+    proxyEnv: values['proxy-env'],
+    report: values.report,
+    planFile: values.plan,
+    operators: parseOperators(values.operators),
+    delayMs: intFlag('--delay', values.delay, 1),
+    limit: intFlag('--limit', values.limit, 1),
+    minScore: intFlag('--min-score', values['min-score'], 0, 100),
+    dryRun: values['dry-run'],
+  });
+  console.log(formatMutation(result, as));
+  return result.summary.passed ? 0 : 1;
+}
+
 async function mcp(args: string[], cwd: string): Promise<number> {
   if (args.length) throw new UsageError(`mcp takes no arguments, got ${args.join(' ')}`);
   // Loaded here so lint and gate never pay for the MCP SDK.
@@ -180,6 +232,7 @@ export async function main(argv: string[], cwd = process.cwd()): Promise<number>
     if (command === 'init') return init(rest, cwd);
     if (command === 'diagnose') return diagnose(rest, cwd);
     if (command === 'verify') return verifyFix(rest, cwd);
+    if (command === 'mutate') return await mutate(rest, cwd);
     if (command === 'mcp') return await mcp(rest, cwd);
     if (command === '--version' || command === '-v') {
       console.log(version());
